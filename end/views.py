@@ -8,10 +8,30 @@ from rest_framework.decorators import api_view
 
 
 # Create your views here.
-@api_view(['GET'])
+@api_view(['GET','POST'])
 def studentsview(request):
     if request.method=='GET':
         student_All=students.objects.all()
         serializer=studentSerializers(student_All,many=True)
         return Response(serializer.data,status=status.HTTP_200_OK)
+    elif request.method=='POST':
+        serializer=studentSerializers(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=status.HTTP_201_CREATED)
+        else:
+            print(serializer.errors)
+            return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+        
+@api_view(['GET'])       
+def studentDetailsView(request,pk):     
+    try:
+        student=students.objects.get(pk=pk)
+    except student.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+    if request.method=='GET':
+        serializer=studentSerializers(student)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+
 
