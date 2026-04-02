@@ -1,10 +1,13 @@
 from django.shortcuts import render
 from django.http import JsonResponse
 from students.models import students
-from .serializers import studentSerializers
+from .serializers import studentSerializers,EmployeeSerializers
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
+from rest_framework.views import APIView
+from employees.models import Employee
+from django.http import Http404
 
 
 # Create your views here.
@@ -43,5 +46,30 @@ def studentDetailsView(request,pk):
         student.delete()
         return Response(status=status.HTTP_200_OK)
 
+
+
+class EmployeeView(APIView):
+    def get(self,request):
+        employees=Employee.objects.all()
+        serializer=EmployeeSerializers(employees,many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+    def post(self,request):
+        serializer=EmployeeSerializers(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=status.HTTP_201_CREATED)
+        else:
+            return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST )
+
+class EmployeeDetails(APIView):
+    def get_obj(self,pk):
+        try:
+            return Employee.objects.get(pk=pk)
+        except Employee.DoesNotExist:
+            raise Http404
+    def get(self,request,pk):
+        emp=self.get_obj(pk)
+        serializer=EmployeeSerializers(emp)
+        return Response(serializer.data,status=status.HTTP_201_CREATED)
 
 
