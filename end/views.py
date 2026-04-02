@@ -71,5 +71,16 @@ class EmployeeDetails(APIView):
         emp=self.get_obj(pk)
         serializer=EmployeeSerializers(emp)
         return Response(serializer.data,status=status.HTTP_201_CREATED)
+    def put(self,request,pk):
+        employe=self.get_obj(pk)
+        serializer=EmployeeSerializers(employe,request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=status.HTTP_200_OK)
+        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+    def delete(self,request,pk):
+        employe=self.get_obj()
+        employe.delete()
+        return Response(status=status.HTTP_200_OK)
 
 
