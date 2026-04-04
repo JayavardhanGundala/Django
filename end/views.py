@@ -8,6 +8,7 @@ from rest_framework.decorators import api_view
 from rest_framework.views import APIView
 from employees.models import Employee
 from django.http import Http404
+from rest_framework import mixins,generics
 
 
 # Create your views here.
@@ -48,7 +49,7 @@ def studentDetailsView(request,pk):
 
 
 
-class EmployeeView(APIView):
+"""class EmployeeView(APIView):
     def get(self,request):
         employees=Employee.objects.all()
         serializer=EmployeeSerializers(employees,many=True)
@@ -81,6 +82,27 @@ class EmployeeDetails(APIView):
     def delete(self,request,pk):
         employe=self.get_obj()
         employe.delete()
-        return Response(status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_200_OK)"""
 
 
+
+
+ 
+ 
+class EmployeeView(mixins.ListModelMixin,mixins.CreateModelMixin,generics.GenericAPIView):
+    queryset=Employee.objects.all()
+    serializer_class=EmployeeSerializers
+    def get(self,request):
+        return self.list(request)
+    def post(self,request):
+        return self.create(request)
+
+class EmployeeDetails(mixins.RetrieveModelMixin,mixins.UpdateModelMixin,mixins.DestroyModelMixin,generics.GenericAPIView):
+    queryset=Employee.objects.all()
+    serializer_class=EmployeeSerializers
+    def get(self,request,pk):
+        return self.retrieve(request,pk)
+    def put(self,request,pk):
+        return self.update(request,pk)
+    def delete(self,request,pk):
+        return self.destroy(request,pk)
