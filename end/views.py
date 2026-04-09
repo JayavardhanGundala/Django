@@ -101,7 +101,7 @@ class EmployeeDetails(mixins.RetrieveModelMixin,mixins.UpdateModelMixin,mixins.D
     queryset=Employee.objects.all()
     serializer_class=EmployeeSerializers
     def get(self,request,pk):
-        return self.retrieve(request,pk)
+        return self.retrieve(request,pk)    
     def put(self,request,pk):
         return self.update(request,pk)
     def delete(self,request,pk):
